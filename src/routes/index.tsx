@@ -8,8 +8,8 @@ import bag from "../assets/bag.jpg";
 import pastrami from "../assets/pastrami.jpg";
 import breakfast from "../assets/breakfast.jpg";
 
-const TITLE = "Roundabout Bagels, Kelham Island Sheffield";
-const DESC = "Six hundred hand rolled, malt boiled bagels every morning from a tiny bakery in Kelham Island, Sheffield.";
+const TITLE = "Roundabout Bagels, Satellite Town Lagos";
+const DESC = "Six hundred hand rolled, malt boiled bagels every morning from a tiny bakery in Satellite Town, Lagos.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -238,11 +238,11 @@ function Index() {
         <section className="flex min-h-[clamp(620px,86vh,920px)] items-center py-12">
           <div className="mx-auto w-full max-w-[920px] px-4 text-center">
             <motion.div initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-              <span className="label-sticker -rotate-4">Hand rolled in Sheffield</span>
+              <span className="label-sticker -rotate-4">Hand rolled in Lagos</span>
               <h1 className="mt-6 font-display text-[clamp(52px,15vw,84px)] leading-[0.92] md:text-[clamp(60px,10vw,168px)]">
                 Boiled, baked<br />and gone<br />by two.
               </h1>
-              <p className="mx-auto mt-6 max-w-[560px] text-muted-ink">Six hundred bagels every morning from a tiny bakery in Kelham Island. Chewy inside, shiny outside, the way a bagel should be.</p>
+              <p className="mx-auto mt-6 max-w-[560px] text-muted-ink">Six hundred bagels every morning from a tiny bakery in Satellite Town, Lagos. Chewy inside, shiny outside, the way a bagel should be.</p>
               <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
                 <a href="#bagels" className="sticker-btn bg-cream">See the bagels</a>
                 <a href={ORDER} className="sticker-btn bg-ink text-cream">Order for the office</a>
@@ -352,7 +352,7 @@ function Index() {
           <div className="mt-12 grid gap-12 md:grid-cols-3">
             <div>
               <h3 className="text-[21px] font-extrabold">Find us</h3>
-              <p className="mt-2 text-muted-ink">Roundabout Bagels<br />Unit 4, 31 Green Lane<br />Kelham Island, Sheffield<br />S3 8SH</p>
+              <p className="mt-2 text-muted-ink">Roundabout Bagels<br />11 Diamond Estate<br />Satellite Town, Abule Ado<br />Lagos, Nigeria</p>
             </div>
             <div>
               <span className="label-sticker -rotate-2">Sold out usually by 2</span>
