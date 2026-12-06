@@ -40,12 +40,12 @@ const BAGELS = [
   ["Jalapeño cheddar", "Weekends only, until they run out."],
 ] as const;
 const SANDWICHES = [
-  ["The Kelham", "Smoked salmon, cream cheese, capers, red onion, dill", "£8.50"],
-  ["Big Pastrami", "Hot pastrami, mustard, pickles on rye and caraway", "£9.50"],
-  ["Morning roll", "Folded egg, cheddar, hash brown, hot sauce", "£7"],
-  ["Green one", "Avocado, whipped feta, chilli, rocket", "£7.50"],
+  ["The Kelham", "Smoked salmon, cream cheese, capers, red onion, dill", "₦8,500"],
+  ["Big Pastrami", "Hot pastrami, mustard, pickles on rye and caraway", "₦9,500"],
+  ["Morning roll", "Folded egg, cheddar, hash brown, hot sauce", "₦7,000"],
+  ["Green one", "Avocado, whipped feta, chilli, rocket", "₦7,500"],
 ] as const;
-const SCHMEARS = [["Plain cream cheese", "£1.50"], ["Spring onion", "£1.80"], ["Honey walnut", "£1.80"], ["Chilli and lime", "£1.80"], ["Vegan chive", "£1.80"], ["Salted butter", "£0.80"]] as const;
+const SCHMEARS = [["Plain cream cheese", "₦1,000"], ["Spring onion", "₦1,200"], ["Honey walnut", "₦1,200"], ["Chilli and lime", "₦1,200"], ["Vegan chive", "₦1,200"], ["Salted butter", "₦500"]] as const;
 const STEPS = [
   ["Rolled by hand", "Every bagel is rolled and joined by hand, then rests in the fridge overnight for a slow, sour rise."],
   ["Boiled in malt", "At five in the morning they go into a boiling barley malt bath for a minute. That is where the chew comes from."],
@@ -276,7 +276,7 @@ function Index() {
         <Section id="bagels">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 className={h2}>The bagels</h2>
-            <span className="label-sticker rotate-2">£1.60 each, £8 for six</span>
+            <span className="label-sticker rotate-2">₦1,500 each, ₦8,000 for six</span>
           </div>
           <ul className="mt-12 grid gap-x-12 md:grid-cols-2">
             {BAGELS.map(([n, d]) => (
@@ -285,7 +285,7 @@ function Index() {
                   <h3 className="text-[21px] font-extrabold">{n}</h3>
                   <p className="text-muted-ink">{d}</p>
                 </div>
-                <div className="text-right font-extrabold tabular-nums">£1.60<br /><span className="text-sm">£8 for six</span></div>
+                <div className="text-right font-extrabold tabular-nums">₦1,500<br /><span className="text-sm">₦8,000 for six</span></div>
               </li>
             ))}
           </ul>
