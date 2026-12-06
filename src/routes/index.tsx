@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion, useReducedMotion, type Variants } from "motion/react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { X } from "lucide-react";
 import salmon from "../assets/salmon.jpg";
 import tray from "../assets/tray.jpg";
@@ -25,9 +25,9 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const ORDER = "mailto:hello@roundaboutbagels.co.uk?subject=Office%20order";
-const DOZEN = "mailto:hello@roundaboutbagels.co.uk?subject=Baker%27s%20dozen";
-const NAV = [["Bagels", "#bagels"], ["Sandwiches", "#sandwiches"], ["Schmears", "#schmears"], ["Visit", "#visit"]] as const;
+const ORDER = "#order";
+const DOZEN = "#order";
+const NAV = [["Bagels", "#bagels"], ["Sandwiches", "#sandwiches"], ["Schmears", "#schmears"], ["Order", "#order"], ["Visit", "#visit"]] as const;
 
 const BAGELS = [
   ["Plain", "The classic. Good with anything, better with butter."],
@@ -85,9 +85,126 @@ function Sticker({ src, alt, rotate, className, variants, eager }: { src: string
   );
 }
 
+const field =
+  "w-full rounded-[14px] border-[3px] border-ink bg-cream px-4 py-3 text-[18px] text-ink placeholder:text-muted-ink focus:outline-2 focus:outline-offset-2 focus:outline-ink";
+const label = "block font-extrabold text-[14px] uppercase tracking-[0.06em]";
+
+function OrderForm() {
+  const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
+  const [error, setError] = useState("");
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const text = (k: string) => String(f.get(k) ?? "");
+    setState("sending");
+    setError("");
+    try {
+      const res = await fetch("/api/public/order", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: text("name"),
+          email: text("email"),
+          phone: text("phone"),
+          order_details: text("order_details"),
+          when_needed: text("when_needed"),
+          company: text("company"),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || data.ok !== true) {
+        setError(typeof data.error === "string" ? data.error : "Please check the form and try again.");
+        setState("idle");
+        return;
+      }
+      setState("sent");
+    } catch {
+      setError("We could not reach the bakery just now. Please try again in a moment.");
+      setState("idle");
+    }
+  }
+
+  if (state === "sent") {
+    return (
+      <div className="rounded-[20px] border-[3px] border-ink bg-cream p-8 text-center shadow-hard">
+        <h3 className="font-display text-[38px] leading-none">Order received</h3>
+        <p className="mx-auto mt-5 max-w-[380px] text-muted-ink">
+          It is with us. We will reply with a time and a total, usually the same day.
+        </p>
+        <a href="#bagels" className="sticker-btn mt-8 bg-ink text-cream">Back to the bagels</a>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={submit}
+      className="rounded-[20px] border-[3px] border-ink bg-paper p-6 shadow-hard md:p-8"
+    >
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label className={label} htmlFor="order-name">Your name</label>
+          <input className={`${field} mt-2`} id="order-name" name="name" required maxLength={80} autoComplete="name" placeholder="Amanda" />
+        </div>
+        <div>
+          <label className={label} htmlFor="order-email">Email</label>
+          <input className={`${field} mt-2`} id="order-email" name="email" type="email" required maxLength={160} autoComplete="email" placeholder="you@example.com" />
+        </div>
+        <div>
+          <label className={label} htmlFor="order-phone">Phone, if you like</label>
+          <input className={`${field} mt-2`} id="order-phone" name="phone" maxLength={40} autoComplete="tel" placeholder="07700 900000" />
+        </div>
+        <div>
+          <label className={label} htmlFor="order-when">When you need it</label>
+          <input className={`${field} mt-2`} id="order-when" name="when_needed" maxLength={120} placeholder="Friday, before nine" />
+        </div>
+      </div>
+      <div className="mt-5">
+        <label className={label} htmlFor="order-details">What you would like</label>
+        <textarea
+          className={`${field} mt-2 min-h-[130px] resize-y`}
+          id="order-details"
+          name="order_details"
+          required
+          maxLength={2000}
+          placeholder="A dozen plain, six sesame and four pots of cream cheese. Two need to be vegan."
+        />
+      </div>
+      <div className="absolute left-[-9999px] h-0 w-0 overflow-hidden" aria-hidden>
+        <label htmlFor="order-company">Company</label>
+        <input id="order-company" name="company" tabIndex={-1} autoComplete="off" />
+      </div>
+      {error && (
+        <p role="alert" className="mt-5 rounded-[14px] border-[3px] border-ink bg-cream px-4 py-3 font-extrabold">
+          {error}
+        </p>
+      )}
+      <button type="submit" disabled={state === "sending"} className="sticker-btn mt-6 w-full bg-ink text-cream disabled:opacity-60">
+        {state === "sending" ? "Sending" : "Send my order"}
+      </button>
+      <p className="mt-4 text-[15px] text-muted-ink">
+        We only use these details to make your bagels and to reply. Nothing goes on a list.
+      </p>
+    </form>
+  );
+}
+
 function Index() {
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
+  // The floating button would sit on top of the order form, so it steps aside there.
+  const [atOrder, setAtOrder] = useState(false);
+  useEffect(() => {
+    const el = document.getElementById("order");
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => setAtOrder(entries.some((e) => e.isIntersecting)),
+      { threshold: 0.12 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const land: Variants = reduce
     ? { hidden: { opacity: 1 }, show: { opacity: 1 } }
     : { hidden: { opacity: 0, scale: 1.2 }, show: { opacity: 1, scale: 1, transition: { type: "spring", stiffness: 420, damping: 14 } } };
@@ -214,6 +331,22 @@ function Index() {
           </div>
         </Section>
 
+        <Section id="order" className="bg-sesame">
+          <div className="grid items-start gap-12 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-16">
+            <div>
+              <span className="label-sticker -rotate-2">No phone tag needed</span>
+              <h2 className={`${h2} mt-6`}>Send your order</h2>
+              <p className="mt-6 max-w-[420px] text-muted-ink">
+                Tell us what you need and when. It lands with us the moment you press send, and we reply with a time and a total.
+              </p>
+              <p className="mt-4 max-w-[420px] text-muted-ink">
+                Office mornings, birthdays and hangovers all welcome. Order a dozen the day before and the thirteenth one is on us.
+              </p>
+            </div>
+            <OrderForm />
+          </div>
+        </Section>
+
         <Section id="visit" className="bg-cream pb-32 md:pb-[104px]">
           <h2 className={h2}>Visit</h2>
           <div className="mt-12 grid gap-12 md:grid-cols-3">
@@ -239,16 +372,18 @@ function Index() {
         </Section>
       </main>
 
-      <footer className="overflow-hidden bg-ink pt-12 text-cream">
+      <footer className="overflow-hidden bg-ink pt-12 pb-24 text-cream md:pb-12">
         <div className={`${wrap} flex flex-wrap gap-6 font-extrabold`}>
           {["Instagram", "Email", "Wholesale", "Jobs"].map((l) => (
-            <a key={l} href={l === "Instagram" ? "https://instagram.com" : "mailto:hello@roundaboutbagels.co.uk"} className="hover:underline underline-offset-4">{l}</a>
+            <a key={l} href={l === "Instagram" ? "https://instagram.com" : "mailto:chukwujekwuamanda10@gmail.com"} className="hover:underline underline-offset-4">{l}</a>
           ))}
         </div>
         <div className="-mb-[0.18em] mt-6 select-none whitespace-nowrap text-center font-display text-[19vw] leading-[0.9] text-paper" aria-hidden>Roundabout</div>
       </footer>
 
-      <a href={ORDER} className="sticker-btn fixed inset-x-4 z-40 bg-cream md:hidden" style={{ bottom: "calc(16px + env(safe-area-inset-bottom))" }}>Order for the office</a>
+      {!atOrder && (
+        <a href={ORDER} className="sticker-btn fixed inset-x-4 z-40 bg-cream md:hidden" style={{ bottom: "calc(16px + env(safe-area-inset-bottom))" }}>Order for the office</a>
+      )}
     </div>
   );
 }
