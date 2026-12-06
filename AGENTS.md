@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Roundabout site
+- Single page in src/routes/index.tsx; colours are tokens (paper, ink, cream, sesame) in src/styles.css. Why: brief forbids light text on orange, tokens keep that enforceable.

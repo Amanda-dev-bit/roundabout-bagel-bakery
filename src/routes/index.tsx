@@ -1,23 +1,254 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { motion, useReducedMotion, type Variants } from "motion/react";
+import { useState, type ReactNode } from "react";
+import { X } from "lucide-react";
+import salmon from "../assets/salmon.jpg";
+import tray from "../assets/tray.jpg";
+import bag from "../assets/bag.jpg";
+import pastrami from "../assets/pastrami.jpg";
+import breakfast from "../assets/breakfast.jpg";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+const TITLE = "Roundabout Bagels, Kelham Island Sheffield";
+const DESC = "Six hundred hand rolled, malt boiled bagels every morning from a tiny bakery in Kelham Island, Sheffield.";
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: TITLE },
+      { name: "description", content: DESC },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESC },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+const ORDER = "mailto:hello@roundaboutbagels.co.uk?subject=Office%20order";
+const DOZEN = "mailto:hello@roundaboutbagels.co.uk?subject=Baker%27s%20dozen";
+const NAV = [["Bagels", "#bagels"], ["Sandwiches", "#sandwiches"], ["Schmears", "#schmears"], ["Visit", "#visit"]] as const;
+
+const BAGELS = [
+  ["Plain", "The classic. Good with anything, better with butter."],
+  ["Sesame", "Toasty seeds on both sides, not just the top."],
+  ["Poppy", "Our oldest regular's favourite since 2019."],
+  ["Everything", "Garlic, onion, sesame, poppy, salt. All of it."],
+  ["Cinnamon raisin", "Sweet, soft and great toasted."],
+  ["Rye and caraway", "Darker, sourer, made for pastrami."],
+  ["Salt", "Coarse sea salt for the purists."],
+  ["Jalapeño cheddar", "Weekends only, until they run out."],
+] as const;
+const SANDWICHES = [
+  ["The Kelham", "Smoked salmon, cream cheese, capers, red onion, dill", "£8.50"],
+  ["Big Pastrami", "Hot pastrami, mustard, pickles on rye and caraway", "£9.50"],
+  ["Morning roll", "Folded egg, cheddar, hash brown, hot sauce", "£7"],
+  ["Green one", "Avocado, whipped feta, chilli, rocket", "£7.50"],
+] as const;
+const SCHMEARS = [["Plain cream cheese", "£1.50"], ["Spring onion", "£1.80"], ["Honey walnut", "£1.80"], ["Chilli and lime", "£1.80"], ["Vegan chive", "£1.80"], ["Salted butter", "£0.80"]] as const;
+const STEPS = [
+  ["Rolled by hand", "Every bagel is rolled and joined by hand, then rests in the fridge overnight for a slow, sour rise."],
+  ["Boiled in malt", "At five in the morning they go into a boiling barley malt bath for a minute. That is where the chew comes from."],
+  ["Baked on boards", "Into a hot stone oven on wet cedar boards, flipped halfway, out when they crackle."],
+] as const;
+
+const wrap = "mx-auto max-w-[1200px] px-4 md:px-8";
+const h2 = "font-display text-[clamp(40px,5.4vw,84px)] leading-none";
+
+function Section({ id, className, children }: { id?: string; className?: string; children: ReactNode }) {
+  const reduce = useReducedMotion();
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
+    <motion.section
+      id={id}
+      className={`py-16 md:py-[104px] ${className ?? ""}`}
+      initial={reduce ? false : { opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.5 }}
     >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+      <div className={wrap}>{children}</div>
+    </motion.section>
+  );
+}
+
+function Sticker({ src, alt, rotate, className, variants, eager }: { src: string; alt: string; rotate: number; className?: string; variants?: Variants; eager?: boolean }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      variants={variants}
+      style={{ rotate }}
+      whileHover={reduce ? {} : { rotate: 0, y: -4, transition: { duration: 0.25 } }}
+      className={`rounded-[20px] border-[3px] border-ink bg-cream p-1.5 shadow-hard ${className ?? ""}`}
+    >
+      <img src={src} alt={alt} width={1024} height={1024} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} className="aspect-square w-full rounded-[14px] object-cover" />
+    </motion.div>
+  );
+}
+
+function Index() {
+  const reduce = useReducedMotion();
+  const [open, setOpen] = useState(false);
+  const land: Variants = reduce
+    ? { hidden: { opacity: 1 }, show: { opacity: 1 } }
+    : { hidden: { opacity: 0, scale: 1.2 }, show: { opacity: 1, scale: 1, transition: { type: "spring", stiffness: 420, damping: 14 } } };
+
+  return (
+    <div className="bg-paper text-ink">
+      <header className="sticky top-0 z-30 bg-paper">
+        <div className={`${wrap} flex h-20 items-center justify-between gap-4`}>
+          <a href="#top" className="font-display text-[30px]">Roundabout</a>
+          <nav className="hidden gap-8 font-extrabold md:flex">
+            {NAV.map(([l, h]) => <a key={h} href={h} className="hover:underline underline-offset-4">{l}</a>)}
+          </nav>
+          <a href={ORDER} className="sticker-btn hidden bg-cream !px-4 !py-2 !text-base md:inline-flex">Order for the office</a>
+          <button onClick={() => setOpen(true)} className="sticker-btn bg-cream !px-4 !py-2 !text-base md:hidden">Menu</button>
+        </div>
+      </header>
+
+      {open && (
+        <div className="fixed inset-0 z-50 flex flex-col bg-paper p-4">
+          <div className="flex h-16 items-center justify-between">
+            <span className="font-display text-[30px]">Roundabout</span>
+            <button aria-label="Close menu" onClick={() => setOpen(false)} className="sticker-btn bg-cream !p-2"><X /></button>
+          </div>
+          <nav className="mt-10 flex flex-col gap-4">
+            {NAV.map(([l, h]) => <a key={h} href={h} onClick={() => setOpen(false)} className="font-display text-[44px] leading-tight">{l}</a>)}
+          </nav>
+        </div>
+      )}
+
+      <main id="top">
+        <section className="flex min-h-[clamp(620px,86vh,920px)] items-center py-12">
+          <div className="mx-auto w-full max-w-[920px] px-4 text-center">
+            <motion.div initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+              <span className="label-sticker -rotate-4">Hand rolled in Sheffield</span>
+              <h1 className="mt-6 font-display text-[clamp(52px,15vw,84px)] leading-[0.92] md:text-[clamp(60px,10vw,168px)]">
+                Boiled, baked<br />and gone<br />by two.
+              </h1>
+              <p className="mx-auto mt-6 max-w-[560px] text-muted-ink">Six hundred bagels every morning from a tiny bakery in Kelham Island. Chewy inside, shiny outside, the way a bagel should be.</p>
+              <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
+                <a href="#bagels" className="sticker-btn bg-cream">See the bagels</a>
+                <a href={ORDER} className="sticker-btn bg-ink text-cream">Order for the office</a>
+              </div>
+            </motion.div>
+            <motion.div
+              className="relative mx-auto mt-14 flex max-w-[760px] flex-col items-center md:flex-row md:justify-center"
+              initial="hidden" animate="show"
+              variants={{ show: { transition: { delayChildren: reduce ? 0 : 0.5, staggerChildren: 0.08 } } }}
+            >
+              <Sticker eager variants={land} src={salmon} alt="Sesame bagel with cream cheese and smoked salmon" rotate={-6} className="z-0 w-[70%] md:w-[32%] md:-mr-6" />
+              <Sticker eager variants={land} src={tray} alt="Tray of glossy everything bagels" rotate={3} className="z-10 -mt-16 w-[70%] md:mt-0 md:w-[40%]" />
+              <Sticker eager variants={land} src={bag} alt="Hand holding a paper bag of bagels" rotate={-2} className="z-0 -mt-16 w-[70%] md:mt-0 md:w-[32%] md:-ml-6" />
+            </motion.div>
+          </div>
+        </section>
+
+        <Section className="bg-cream">
+          <h2 className={h2}>How a bagel happens</h2>
+          <div className="mt-12 grid gap-12 md:grid-cols-3">
+            {STEPS.map(([t, d], i) => (
+              <div key={t}>
+                <div className="flex h-20 w-20 items-center justify-center rounded-full bg-ink font-display text-5xl text-paper">{i + 1}</div>
+                <h3 className="mt-5 text-[21px] font-extrabold">{t}</h3>
+                <p className="mt-2 text-muted-ink">{d}</p>
+              </div>
+            ))}
+          </div>
+        </Section>
+
+        <Section id="bagels">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className={h2}>The bagels</h2>
+            <span className="label-sticker rotate-2">£1.60 each, £8 for six</span>
+          </div>
+          <ul className="mt-12 grid gap-x-12 md:grid-cols-2">
+            {BAGELS.map(([n, d]) => (
+              <li key={n} className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 border-b-[3px] border-ink py-5">
+                <div className="min-w-0">
+                  <h3 className="text-[21px] font-extrabold">{n}</h3>
+                  <p className="text-muted-ink">{d}</p>
+                </div>
+                <div className="text-right font-extrabold tabular-nums">£1.60<br /><span className="text-sm">£8 for six</span></div>
+              </li>
+            ))}
+          </ul>
+        </Section>
+
+        <Section id="sandwiches" className="bg-cream">
+          <div className="grid items-center gap-16 md:grid-cols-2">
+            <div className="relative mx-auto h-[380px] w-full max-w-[480px] md:h-[460px]">
+              <Sticker src={pastrami} alt="Pastrami bagel with mustard and pickles" rotate={-5} className="absolute left-0 top-0 w-[62%]" />
+              <Sticker src={breakfast} alt="Breakfast bagel with egg, cheese and hash brown" rotate={4} className="absolute bottom-0 right-0 z-10 w-[62%]" />
+            </div>
+            <div>
+              <h2 className={h2}>Sandwiches</h2>
+              <ul className="mt-8">
+                {SANDWICHES.map(([n, f, p]) => (
+                  <li key={n} className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 border-b-[3px] border-ink py-5">
+                    <div className="min-w-0"><h3 className="text-[21px] font-extrabold">{n}</h3><p className="text-muted-ink">{f}</p></div>
+                    <span className="font-extrabold tabular-nums">{p}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </Section>
+
+        <Section id="schmears" className="bg-ink text-cream">
+          <h2 className={`${h2} text-paper`}>Schmears</h2>
+          <p className="mt-10 text-[26px] font-extrabold leading-snug md:text-[32px]">
+            {SCHMEARS.map(([n, p], i) => (
+              <span key={n}>
+                <span className="whitespace-nowrap">{n} <span className="text-base font-semibold tabular-nums">{p}</span></span>
+                {i < SCHMEARS.length - 1 && <span className="mx-3 text-paper" aria-hidden>●</span>}{" "}
+              </span>
+            ))}
+          </p>
+        </Section>
+
+        <Section className="text-center">
+          <div className="py-12">
+            <h2 className="font-display text-[clamp(52px,15vw,84px)] leading-[0.92] md:text-[clamp(60px,10vw,168px)]">Buy twelve, get thirteen.</h2>
+            <p className="mx-auto mt-6 max-w-[560px] text-muted-ink">Office mornings, birthdays, hangovers. Order a dozen the day before and the thirteenth one is on us.</p>
+            <a href={DOZEN} className="sticker-btn mt-8 bg-ink text-cream">Order a dozen</a>
+          </div>
+        </Section>
+
+        <Section id="visit" className="bg-cream pb-32 md:pb-[104px]">
+          <h2 className={h2}>Visit</h2>
+          <div className="mt-12 grid gap-12 md:grid-cols-3">
+            <div>
+              <h3 className="text-[21px] font-extrabold">Find us</h3>
+              <p className="mt-2 text-muted-ink">Roundabout Bagels<br />Unit 4, 31 Green Lane<br />Kelham Island, Sheffield<br />S3 8SH</p>
+            </div>
+            <div>
+              <span className="label-sticker -rotate-2">Sold out usually by 2</span>
+              <table className="mt-4 w-full tabular-nums">
+                <tbody>
+                  {[["Tue to Fri", "07:30 to 14:00"], ["Sat and Sun", "08:00 to 14:00"], ["Mon", "Closed, we are asleep"]].map(([d, h]) => (
+                    <tr key={d} className="border-b-[3px] border-ink"><th className="py-2 pr-4 text-left font-extrabold">{d}</th><td className="py-2 text-right">{h}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <h3 className="text-[21px] font-extrabold">The morning queue</h3>
+              <p className="mt-2 text-muted-ink">The queue on Saturday looks long but moves fast. Pre ordered dozens skip it.</p>
+            </div>
+          </div>
+        </Section>
+      </main>
+
+      <footer className="overflow-hidden bg-ink pt-12 text-cream">
+        <div className={`${wrap} flex flex-wrap gap-6 font-extrabold`}>
+          {["Instagram", "Email", "Wholesale", "Jobs"].map((l) => (
+            <a key={l} href={l === "Instagram" ? "https://instagram.com" : "mailto:hello@roundaboutbagels.co.uk"} className="hover:underline underline-offset-4">{l}</a>
+          ))}
+        </div>
+        <div className="-mb-[0.18em] mt-6 select-none whitespace-nowrap text-center font-display text-[19vw] leading-[0.9] text-paper" aria-hidden>Roundabout</div>
+      </footer>
+
+      <a href={ORDER} className="sticker-btn fixed inset-x-4 z-40 bg-cream md:hidden" style={{ bottom: "calc(16px + env(safe-area-inset-bottom))" }}>Order for the office</a>
     </div>
   );
 }
