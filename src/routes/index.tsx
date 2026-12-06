@@ -214,10 +214,13 @@ function Index() {
       <header className="sticky top-0 z-30 bg-paper">
         <div className={`${wrap} flex h-20 items-center justify-between gap-4`}>
           <a href="#top" className="font-display text-[30px]">Roundabout</a>
-          <nav className="hidden gap-8 font-extrabold md:flex">
+          <nav className="hidden gap-5 font-extrabold md:flex lg:gap-8">
             {NAV.map(([l, h]) => <a key={h} href={h} className="hover:underline underline-offset-4">{l}</a>)}
           </nav>
-          <a href={ORDER} className="sticker-btn hidden bg-cream !px-4 !py-2 !text-base md:inline-flex">Order for the office</a>
+          <a href={ORDER} className="sticker-btn hidden whitespace-nowrap bg-cream !px-4 !py-2 !text-base md:inline-flex">
+            <span className="lg:hidden">Order</span>
+            <span className="hidden lg:inline">Order for the office</span>
+          </a>
           <button onClick={() => setOpen(true)} className="sticker-btn bg-cream !px-4 !py-2 !text-base md:hidden">Menu</button>
         </div>
       </header>
