@@ -75,7 +75,7 @@ function Sticker({ src, alt, rotate, className, variants, eager }: { src: string
   const reduce = useReducedMotion();
   return (
     <motion.div
-      variants={variants}
+      {...(variants ? { variants } : {})}
       style={{ rotate }}
       whileHover={reduce ? {} : { rotate: 0, y: -4, transition: { duration: 0.25 } }}
       className={`rounded-[20px] border-[3px] border-ink bg-cream p-1.5 shadow-hard ${className ?? ""}`}
